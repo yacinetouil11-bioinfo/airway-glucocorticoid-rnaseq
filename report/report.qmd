@@ -1,0 +1,76 @@
+---
+title: "Steroid-response genes in airway smooth muscle"
+subtitle: "Discovery in one study, confirmation in two others"
+format:
+  html:
+    embed-resources: true
+    theme: cosmo
+    css: report.css
+    toc: false
+execute: {echo: false, warning: false, message: false}
+---
+
+```{r}
+root <- normalizePath(".."); rd <- function(f) read.csv(file.path(root, "results", f))
+g <- rd("discovery_genes.csv"); r <- rd("replication_summary.csv"); core <- rd("core_signature.csv"); f <- rd("robustness_refits.csv")
+r1 <- r[r$cohort == "GSE130715", ]; r2 <- r[r$cohort == "GSE94335", ]; big <- function(x) format(x, big.mark = ","); pc <- function(x) sprintf("%.0f%%", 100 * x)
+swap <- f[f$type == "label swap", ]; loo <- f[f$type == "donor left out", ]
+```
+
+## Summary
+
+`r nrow(core)` genes respond to steroid treatment in the same direction in all three studies. They are the most reliable candidates for follow-up.
+
+- The discovery study found `r big(sum(g$padj < .05, na.rm = TRUE))` responding genes. A stricter test for a change of more than two-fold kept `r sum(g$signature)` of them, called the *signature* here.
+- In data from another laboratory, `r r1$replicated_n` of the `r r1$testable` signature genes that could be tested were confirmed (`r pc(r1$replicated)`). In a larger study that includes asthma donors, it was `r r2$replicated_n` of `r r2$testable` (`r pc(r2$replicated)`).
+- With treatment labels swapped as a check, at most `r max(swap$n_fdr)` genes were found.
+
+## 1. Response to dexamethasone
+
+Cells from four donors were each tested with and without dexamethasone. Samples separate by treatment along the main axis of variation, and every donor moves the same way.
+
+![Left: samples by overall gene activity. Right: each point is one gene.](../figures/01_discovery.png)
+
+Well-known steroid targets behave as expected: *FKBP5*, *TSC22D3*, *PER1* and *DUSP1* rise. *VCAM1*, a cell adhesion gene linked to inflammation, falls.
+
+## 2. Robustness checks
+
+![Left: number of genes found in each re-analysis. Right: agreement between two statistical methods.](../figures/02_robustness.png)
+
+- Leaving out any single donor still recovers at least `r sprintf("%.1f%%", 100 * floor(1000 * min(loo$recovered)) / 1000)` of the signature.
+- With treatment labels swapped, none of the runs gives a gene that passes the two-fold test.
+
+## 3. Confirmation in other studies
+
+![Each point is one signature gene. Points near the dashed line changed by the same amount in both studies.](../figures/03_replication.png)
+
+```{r}
+knitr::kable(data.frame(Study = r$cohort, `Genes tested` = r$testable, `Same direction` = pc(r$same_direction), Confirmed = pc(r$replicated),
+  `Confirmed among comparison genes` = pc(r$background_replicated), check.names = FALSE), align = "lrrrr")
+```
+
+Comparison genes are those with no sign of a response in the discovery study. Some still pass, mostly in the larger study, which can detect small effects that four donors cannot.
+
+## 4. Confirmed genes and pathways
+
+![Left: change in each study for the 25 strongest confirmed genes. Right: pathways that agree in all three.](../figures/04_core_biology.png)
+
+Fat and energy metabolism pathways rise, while mTORC1 signalling and the interferon response fall. Pathway scores describe groups of genes and do not prove that the process itself changed in the cells.
+
+## Limits of this analysis
+
+- The discovery study has four donors, so weaker responses are missed.
+- GSE94335 lists the same investigator as the discovery study, and shared donors cannot be excluded. GSE130715 is the stricter test. GSE94335 also does not publish which samples share a donor, so it is analysed unpaired.
+- The discovery study used dexamethasone for 18 hours; the others used budesonide for 24 hours.
+- These are cultured cells, so the results do not show how a patient would respond.
+
+## Suggested next steps
+
+1. Measure a short list of confirmed genes by qPCR in new donors.
+2. Compare with glucocorticoid receptor binding data, to separate direct targets from secondary effects.
+
+## Methods
+
+Genes with at least 10 reads in at least 4 samples were tested with DESeq2, with donor in the model where pairing is known and disease status in GSE94335. The signature tests against an absolute log2 fold change of 1 at FDR 5%. In the confirmation studies, p-values were adjusted (Benjamini-Hochberg) over signature genes only. Pathways use fgsea with MSigDB Hallmark sets. Exact package versions are in `renv.lock`.
+
+Data: GSE52778 (Himes et al. 2014, *PLoS One*), GSE130715 (Nuñez et al. 2020, *FASEB J*), GSE94335 (Kan et al. 2019, *Am J Respir Cell Mol Biol*).

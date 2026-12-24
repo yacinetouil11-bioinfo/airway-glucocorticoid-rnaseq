@@ -1,0 +1,9 @@
+data/raw/
+data/*.rds
+results/*.rds
+.Rhistory
+.RData
+.Rproj.user/
+report/*_files/
+.quarto/
+Rplots.pdf

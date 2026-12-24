@@ -1,0 +1,13 @@
+"type","name","n_fdr","n_signature","recovered","same_direction"
+"label swap","swap 1",0,0,0,1
+"label swap","swap 2",20,0,0,1
+"label swap","swap 3",0,0,0,0.419087136929461
+"label swap","swap 4",2,0,0,1
+"label swap","swap 5",0,0,0,0.398340248962656
+"label swap","swap 6",0,0,0,0.634854771784232
+"label swap","swap 7",0,0,0,0
+"donor left out","N052611",2653,203,0.995850622406639,1
+"donor left out","N061011",2375,181,0.995850622406639,1
+"donor left out","N080611",3227,244,0.991701244813278,1
+"donor left out","N61311",2736,224,0.991701244813278,1
+"pairing ignored","unpaired",2773,129,0.946058091286307,1
